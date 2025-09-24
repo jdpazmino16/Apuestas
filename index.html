@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Champions League — Apuestas (Demo educativo)</title>
+  <style>
+    :root{
+      --bg:#0b1220;--card:#121a2b;--muted:#9fb3c8;--text:#eaf2ff;--brand:#4da3ff;--brand-2:#7cf2ff;--accent:#23d18b;--danger:#ff6b6b;
+    }
+    *{box-sizing:border-box}
+    body{margin:0;background:linear-gradient(180deg,#0b1220 0%,#0e1a33 100%);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,Ubuntu,'Noto Sans','Apple Color Emoji','Segoe UI Emoji',sans-serif}
+    header{position:sticky;top:0;z-index:10;background:rgba(11,18,32,.85);backdrop-filter: blur(8px);border-bottom:1px solid rgba(255,255,255,.06)}
+    .wrap{max-width:1100px;margin:0 auto;padding:16px}
+    .brand{display:flex;align-items:center;gap:12px}
+    .brand .shield{width:34px;height:34px;border-radius:10px;background:radial-gradient(circle at 30% 30%,var(--brand),var(--brand-2));box-shadow:0 0 22px rgba(124,242,255,.45) inset,0 6px 14px rgba(0,0,0,.4)}
+    .brand h1{font-size:20px;margin:0;letter-spacing:.3px}
+    .grid{display:grid;grid-template-columns:1fr 320px;gap:16px}
+    @media (max-width:960px){.grid{grid-template-columns:1fr}}
+    .section-title{margin:24px 0 8px 0;font-size:14px;color:var(--muted);text-transform:uppercase;letter-spacing:.12em}
+    .card{background:var(--card);border:1px solid rgba(255,255,255,.06);border-radius:16px;padding:14px;box-shadow:0 10px 24px rgba(0,0,0,.25)}
+    .match{display:grid;grid-template-columns:1fr auto;gap:12px;align-items:center}
+    .teams{display:flex;align-items:center;gap:10px}
+    .badge{width:28px;height:28px;border-radius:8px;display:grid;place-items:center;background:rgba(255,255,255,.06);font-weight:700}
+    .vs{margin:0 4px;color:var(--muted);font-size:13px}
+    .meta{font-size:12px;color:var(--muted)}
+    .odds{display:flex;gap:8px;flex-wrap:wrap}
+    button.od{padding:10px 12px;border-radius:12px;border:1px solid rgba(255,255,255,.1);background:#0f1728;color:var(--text);cursor:pointer;transition:.15s;font-weight:600}
+    button.od:hover{transform:translateY(-1px);border-color:var(--brand)}
+    button.od.active{outline:2px solid var(--brand);background:#0a203b}
+    .list{display:grid;gap:10px}
+
+    /* Bet slip */
+    .slip{position:sticky;top:76px}
+    .slip h3{margin:0 0 12px 0}
+    .bet-item{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:center;padding:10px;border-radius:12px;background:#0e182a;border:1px solid rgba(255,255,255,.06)}
+    .bet-item small{color:var(--muted)}
+    .remove{appearance:none;border:0;background:transparent;color:var(--danger);font-weight:700;cursor:pointer}
+    .stack{display:grid;gap:8px}
+    .row{display:flex;justify-content:space-between;align-items:center;font-size:14px}
+    input[type="number"]{width:100%;padding:10px 12px;border-radius:12px;border:1px solid rgba(255,255,255,.12);background:#0c1426;color:var(--text)}
+    .cta{display:flex;gap:10px}
+    .btn{
+      display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:12px 14px;border-radius:12px;border:1px solid rgba(255,255,255,.12);background:linear-gradient(180deg,#16335e,#0f2746);color:var(--text);cursor:pointer;font-weight:700;transition:.15s;width:100%;text-align:center
+    }
+    .btn:hover{transform:translateY(-1px);border-color:var(--brand)}
+    .btn.secondary{background:#121a2b}
+    .disclaimer{font-size:12px;color:var(--muted);line-height:1.4}
+    .pill{display:inline-block;padding:4px 10px;border-radius:999px;background:#0f2038;border:1px solid rgba(255,255,255,.06);font-size:12px;color:var(--brand)}
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap" style="display:flex;justify-content:space-between;align-items:center">
+      <div class="brand">
+        <div class="shield"></div>
+        <h1>UEFA Champions League · Apuestas <span class="pill">Demo educativo</span></h1>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap" style="margin-top:16px">
+    <div class="grid">
+      <section>
+        <div class="section-title">Partidos de hoy</div>
+        <div id="matchList" class="list"></div>
+      </section>
+
+      <aside class="slip">
+        <div class="card">
+          <h3>Tu apuesta (Combinada)</h3>
+          <div id="bets" class="stack" style="margin-bottom:12px"></div>
+          <div class="stack">
+            <label>Monto (USD)
+              <input id="stake" type="number" min="1" step="1" value="10" />
+            </label>
+            <div class="row"><span>Cuota total</span><strong id="totalOdds">1.00</strong></div>
+            <div class="row"><span>Ganancia potencial</span><strong id="payout">$10.00</strong></div>
+          </div>
+          <div class="cta" style="margin-top:12px">
+            <button id="clear" class="btn secondary">Limpiar</button>
+            <button id="place" class="btn">Simular apuesta</button>
+          </div>
+          <p class="disclaimer" style="margin-top:12px">
+            <strong>Solo demostración educativa.</strong> No es un sitio real de apuestas. 18+. Juega con responsabilidad. No se usan datos reales ni se aceptan pagos.
+          </p>
+        </div>
+      </aside>
+    </div>
+  </main>
+
+  <script>
+    // --- Datos de ejemplo (puedes editar equipos/cuotas) ---
+    const matches = [
+      { id: 'UCL-001', time: '14:00', group: 'Octavos', home: 'Real Madrid', away: 'Manchester City', odds: { H: 2.55, D: 3.40, A: 2.60 } },
+      { id: 'UCL-002', time: '14:00', group: 'Octavos', home: 'Barcelona', away: 'Bayern Munich', odds: { H: 2.85, D: 3.60, A: 2.30 } },
+      { id: 'UCL-003', time: '14:00', group: 'Octavos', home: 'PSG', away: 'Arsenal', odds: { H: 2.20, D: 3.50, A: 3.20 } },
+      { id: 'UCL-004', time: '14:00', group: 'Octavos', home: 'Inter', away: 'Atletico Madrid', odds: { H: 2.10, D: 3.25, A: 3.60 } },
+    ];
+
+    const state = {
+      selections: JSON.parse(localStorage.getItem('ucl-demo-selections')||'[]')
+    };
+
+    const $ = sel => document.querySelector(sel);
+    const fmt = n => n.toFixed(2);
+
+    function renderMatches(){
+      const list = $('#matchList');
+      list.innerHTML = '';
+      matches.forEach(m => {
+        const card = document.createElement('div');
+        card.className = 'card';
+        card.innerHTML = `
+          <div class="match">
+            <div>
+              <div class="teams"><span class="badge">${abbr(m.home)}</span><strong>${m.home}</strong><span class="vs">vs</span><strong>${m.away}</strong><span class="badge">${abbr(m.away)}</span></div>
+              <div class="meta">${m.group} · ${m.time}</div>
+            </div>
+            <div class="odds">
+              ${oddsButton(m,'H',m.odds.H,'Local')}
+              ${oddsButton(m,'D',m.odds.D,'Empate')}
+              ${oddsButton(m,'A',m.odds.A,'Visitante')}
+            </div>
+          </div>`;
+        list.appendChild(card);
+        // activar estado de botones
+        card.querySelectorAll('button.od').forEach(btn=>{
+          const key = btn.dataset.key;
+          if(state.selections.find(s=>s.key===key)) btn.classList.add('active');
+          btn.addEventListener('click',()=>toggleSelection(JSON.parse(btn.dataset.payload),btn));
+        })
+      })
+    }
+
+    function abbr(name){
+      return name.split(' ').map(w=>w[0]).join('').slice(0,3).toUpperCase();
+    }
+
+    function oddsButton(m, pick, odd, label){
+      const payload = { matchId:m.id, home:m.home, away:m.away, pick, odd, label };
+      const key = `${m.id}-${pick}`;
+      return `<button class="od" data-key="${key}" data-payload='${JSON.stringify(payload)}'>${label}<br><strong>${odd}</strong></button>`
+    }
+
+    function toggleSelection(sel, btn){
+      const key = `${sel.matchId}-${sel.pick}`;
+      const exists = state.selections.find(s=>`${s.matchId}-${s.pick}`===key);
+      if(exists){
+        state.selections = state.selections.filter(s=>`${s.matchId}-${s.pick}`!==key);
+        btn.classList.remove('active');
+      }else{
+        // quitar otras selecciones del mismo partido
+        state.selections = state.selections.filter(s=>s.matchId!==sel.matchId);
+        // activar el botón correspondiente
+        document.querySelectorAll(`[data-key^="${sel.matchId}-"]`).forEach(b=>b.classList.remove('active'));
+        btn.classList.add('active');
+        state.selections.push(sel);
+      }
+      persist();
+      renderSlip();
+    }
+
+    function persist(){
+      localStorage.setItem('ucl-demo-selections', JSON.stringify(state.selections));
+    }
+
+    function renderSlip(){
+      const box = $('#bets');
+      box.innerHTML = '';
+      state.selections.forEach((s,idx)=>{
+        const item = document.createElement('div');
+        item.className = 'bet-item';
+        item.innerHTML = `
+          <div>
+            <strong>${s.home} vs ${s.away}</strong>
+            <div><small>Mercado: 1X2 · Selección: ${s.label}</small></div>
+            <div><small>Cuota: <strong>${s.odd}</strong></small></div>
+          </div>
+          <button class="remove" aria-label="Eliminar" data-idx="${idx}">×</button>`;
+        item.querySelector('.remove').addEventListener('click',()=>{
+          state.selections.splice(idx,1);
+          // desactivar botón de partido
+          document.querySelectorAll(`[data-key^="${s.matchId}-"]`).forEach(b=>b.classList.remove('active'));
+          persist();
+          renderSlip();
+        });
+        box.appendChild(item);
+      })
+      updateTotals();
+    }
+
+    function updateTotals(){
+      const stake = parseFloat($('#stake').value||0);
+      const totalOdds = state.selections.reduce((acc,s)=>acc*s.odd,1);
+      $('#totalOdds').textContent = fmt(totalOdds || 1);
+      $('#payout').textContent = `$${fmt((stake||0) * (totalOdds||1))}`;
+    }
+
+    $('#stake').addEventListener('input', updateTotals);
+    $('#clear').addEventListener('click',()=>{ state.selections=[]; persist(); renderMatches(); renderSlip(); });
+    $('#place').addEventListener('click',()=>{
+      if(!state.selections.length){ alert('Agrega al menos una selección.'); return; }
+      const stake = parseFloat($('#stake').value||0);
+      const totalOdds = state.selections.reduce((acc,s)=>acc*s.odd,1);
+      alert(`Apuesta simulada!\nSelecciones: ${state.selections.length}\nCuota total: ${fmt(totalOdds)}\nMonto: $${fmt(stake)}\nPosible ganancia: $${fmt(stake*totalOdds)}`);
+    });
+
+    // Init
+    renderMatches();
+    renderSlip();
+  </script>
+</body>
+</html>
